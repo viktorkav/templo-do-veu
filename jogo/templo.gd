@@ -11,7 +11,7 @@ const Stage := preload("res://world/stage.gd")
 const ActorVisual := preload("res://combat/actor_pose.gd")
 const Route := preload("res://tools/route.gd")
 const Contact := preload("res://combat/contact.gd")
-const StageRender := preload("res://render/stage_render.gd")
+
 const Hud := preload("res://render/hud.gd")
 const Capture := preload("res://tools/capture.gd")
 const ControlTest := preload("res://tools/control_test.gd")
@@ -96,10 +96,15 @@ func _ready() -> void:
 	if directed:
 		guardian.bind_low_death()
 	if not headless:
-		effects = StageRender.new()
-		effects.name = "LuzEAmbiente"
-		arena_world.add_child(effects)
-		effects.build(stage)
+		if OS.has_feature("web"):
+			var lighting := preload("res://render/web_environment.gd").new()
+			arena_world.add_child(lighting)
+			lighting.build(stage, hero, guardian)
+		else:
+			effects = load("res://render/stage_render.gd").new()
+			effects.name = "LuzEAmbiente"
+			arena_world.add_child(effects)
+			effects.build(stage)
 		hud = Hud.new()
 		var hud_parent: Node = view if directed else self
 		hud_parent.add_child(hud)

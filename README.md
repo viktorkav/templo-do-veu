@@ -4,6 +4,8 @@ Desça até o templo sob a Via Láctea e enfrente o Guardião de 12 metros. Este
 
 **[Jogar no navegador](https://viktorkav.com.br/apoio/templo-do-veu/)** · [Baixar os modelos](https://github.com/viktorkav/templo-do-veu/releases/download/v1.0/modelos-templo.zip)
 
+[Baixar a edição jogável do site para hospedar localmente](https://github.com/viktorkav/templo-do-veu/releases/download/v1.1/templo-web.zip). Extraia e execute `python3 -m http.server 8000` dentro da pasta extraída. Abra `http://localhost:8000/jogo.html`. Esse pacote preserva os personagens e clipes finais do vídeo.
+
 SHA-256 do pacote de modelos: `4d64a1e6a5b7b9949c7b0a4a7c0813adab91e35aa3850f6ce43f4cc019f08263`.
 
 ## O que foi pedido à IA

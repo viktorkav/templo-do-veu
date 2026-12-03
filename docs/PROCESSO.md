@@ -20,4 +20,4 @@ O movimento expôs o limite dessa avaliação. O crítico conseguia descrever o 
 
 O contrato pediu 144 fps em 3840 × 2160 no M5 Max. Duas medições do percurso nativo, fora da tela, registraram 189,33 e 189,18 fps de média. Houve uma janela de cinco segundos a 118 fps. Esses números pertencem à versão Metal de 30 de novembro.
 
-A edição de navegador usa o renderizador Compatibility, um quadro interno de 960 × 540 e texturas menores. A câmera de exploração gira em torno do ombro do herói. Travar a mira entrega o enquadramento à câmera de duelo, que considera o herói, a coroa do chefe e os obstáculos. O mesmo combate aceita mouse, teclado e controle de Xbox.
+A edição de navegador usa o renderizador Compatibility, um quadro interno de 960 × 540 e texturas menores. A nave recebe luz indireta pré-calculada, iluminação direcional e a luz dos quatro braseiros mais próximos. Os avisos de impacto e de pouso aparecem no piso da arena. A câmera de exploração gira em torno do ombro do herói. Travar a mira entrega o enquadramento à câmera de duelo, que considera o herói, a coroa do chefe e os obstáculos. O mesmo combate aceita mouse, teclado e controle de Xbox.

@@ -312,7 +312,7 @@ func front_foot_strike(game: Node) -> void:
 	boss.directed = true
 	var ankle: Vector3 = boss.visual.bone("pe_l")
 	var toe: Vector3 = boss.visual.bone("ponta_pe_l")
-	var tip: Vector3 = boss.visual.bone("biqueira_l")
+	var tip: Vector3 = boss.visual.bone("biqueira_l") if boss.visual.skeleton.find_bone("biqueira_l") >= 0 else toe
 	var front := (toe - ankle).slide(Vector3.UP).normalized()
 	hero.reset(Vector3(tip.x, game.stage.arena.y + 0.03, tip.z) + front * 1.5)
 	game.locked = true
