@@ -1,0 +1,6 @@
+.DS_Store
+.godot/
+__pycache__/
+jogo/assets/
+build/
+*.zip

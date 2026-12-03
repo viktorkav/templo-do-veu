@@ -1,0 +1,15 @@
+{
+  "versao": 1, "duracao_s": 3.5, "mescla_camera_s": 0.4,
+  "inicio": {"heroi": {"posicao": [0, 0.025, 4]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [{"em": 0, "movimento": "idle"}],
+  "tela": [
+    {"em": 0, "hud": false, "faixas": 1},
+    {"em": 1, "hud": true, "faixas": 0, "transicao_s": 0.4},
+    {"em": 2.5, "hud": false, "faixas": 1, "transicao_s": 0.4}
+  ],
+  "planos": [
+    {"id": "cinema", "tipo": "fixa", "inicio": 0, "fim": 1, "posicao": [3, 3, 12], "alvo": [0, 2, 1]},
+    {"id": "jogo", "tipo": "jogo", "inicio": 1, "fim": 2.5},
+    {"id": "cinema-de-volta", "tipo": "fixa", "inicio": 2.5, "fim": 3.5, "posicao": [-3, 3, 11], "alvo": [0, 2, 1]}
+  ]
+}

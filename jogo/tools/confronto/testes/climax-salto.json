@@ -1,0 +1,13 @@
+{
+  "versao": 1, "duracao_s": 7,
+  "inicio": {"heroi": {"posicao": [1, 0.025, 4]}, "chefe": {"posicao": [0, 0.025, -9], "yaw_graus": 180}},
+  "chefe": [{"em": 0.3, "movimento": "leap", "alvo": [0, 0, 2], "contato": "esquiva"}],
+  "heroi": [
+    {"em": 0.3, "acao": "encarar", "passo": "esquerda"},
+    {"em": 1.5, "acao": "encarar", "passo": "recuar"},
+    {"em": 2.45, "acao": "rolar", "direcao": [-1, 0, 0]},
+    {"em": 2.5, "acao": "parar"}
+  ],
+  "tela": [{"em": 0, "hud": true}],
+  "planos": [{"id": "arco", "tipo": "salto", "inicio": 0, "fim": 7, "lado": "direita", "abertura": 1.1, "antecipacao": 0.85}]
+}

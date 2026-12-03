@@ -1,0 +1,16 @@
+{
+  "versao": 1, "duracao_s": 4.6,
+  "inicio": {
+    "heroi": {"posicao": [2.5, 0.025, 6]},
+    "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}
+  },
+  "chefe": [{"em": 0, "movimento": "sweep", "contato": "esquiva", "poeira": 0.2}],
+  "heroi": [
+    {"em": 0.15, "acao": "encarar", "passo": "direita"},
+    {"em": 1.15, "acao": "encarar", "passo": "esquerda"},
+    {"em": 2.15, "acao": "encarar", "passo": "recuar"},
+    {"em": 3.25, "acao": "rolar", "direcao": [0, 0, 1]},
+    {"em": 3.3, "acao": "parar"}
+  ],
+  "planos": [{"id": "passos", "tipo": "impacto_heroi", "inicio": 0, "fim": 4.6, "lado": "esquerda", "fracao_heroi": 0.57}]
+}

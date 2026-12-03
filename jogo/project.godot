@@ -1,0 +1,35 @@
+config_version=5
+
+[application]
+config/name="Templo do Véu"
+run/main_scene="res://Templo.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=960
+window/size/window_height_override=540
+window/stretch/mode="canvas_items"
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="forward_plus"
+rendering_device/driver.macos="metal"
+driver/depth_prepass/enable=false
+environment/glow/upscale_mode=0
+environment/volumetric_fog/volume_size=64
+environment/volumetric_fog/volume_depth=48
+
+[shader_globals]
+
+veil_clock={
+"type": "float",
+"value": 0.0
+}
+veil_pulse={
+"type": "float",
+"value": 0.0
+}

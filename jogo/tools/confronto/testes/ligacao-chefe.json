@@ -1,0 +1,23 @@
+{
+  "versao": 1,
+  "duracao_s": 20,
+  "inicio": {
+    "heroi": {"posicao": [3.6740844, 0.025, 9.9895267], "yaw_graus": 33},
+    "chefe": {"posicao": [0.05076575, 0, 4.3377423], "yaw_graus": 180, "vida": 100}
+  },
+  "chefe": [
+    {"em": 0, "movimento": "sweep", "virar_s": 0.4, "poeira": 0.14},
+    {"em": 4.5, "movimento": "posture_break", "encadear": true},
+    {"em": 8.5, "movimento": "prostrado", "encadear": true}
+  ],
+  "heroi": [
+    {"em": 3.25, "acao": "parry"},
+    {"em": 10.4, "acao": "correr", "ate": [-3.23, 0, 4.66]},
+    {"em": 16.2, "acao": "golpe", "golpe": "attack_salto", "mira_osso": "mascara", "dano": 40}
+  ],
+  "planos": [
+    {"id": "aparo", "tipo": "aparo", "inicio": 0, "fim": 3.65, "lado": "esquerda"},
+    {"id": "recuo", "tipo": "fixa", "inicio": 3.65, "fim": 12.55, "posicao": [15, 6.2, -2], "alvo": [-1, 5.2, 3.5], "fov": 68},
+    {"id": "máscara", "tipo": "fixa", "inicio": 12.55, "fim": 20, "posicao": [4.93, 2.35, 5.583], "alvo": [-0.807, 2.3, 4.509], "fov": 52}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "versao": 1, "duracao_s": 9,
+  "inicio": {"heroi": {"posicao": [2.5, 0.025, 4]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [
+    {"em": 0, "movimento": "sweep", "contato": "acerta", "poeira": 0},
+    {"em": 4.8, "movimento": "slam", "contato": "acerta", "poeira": 0}
+  ],
+  "heroi": [{"em": 0, "acao": "guarda", "ligada": true}, {"em": 4.7, "acao": "guarda", "ligada": false}],
+  "atos": [{"em": 0, "id": "ensaio", "dano_chefe": 0.5}],
+  "planos": [{"id": "reacao-em-cena", "tipo": "impacto_heroi", "inicio": 0, "fim": 9, "reacao_apenas": true, "lado": "direita", "fracao_heroi": 0.63}]
+}

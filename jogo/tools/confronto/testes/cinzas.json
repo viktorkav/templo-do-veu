@@ -1,0 +1,11 @@
+{
+  "versao": 1, "duracao_s": 10,
+  "cinzas": {"inicio_s": 4.5, "duracao_s": 4, "borda": 3, "particulas": 1.7, "brilho_particulas": 2.2},
+  "inicio": {"heroi": {"posicao": [2.25, 0.025, 3.1]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180, "vida": 40}},
+  "chefe": [{"em": 0, "movimento": "idle"}],
+  "heroi": [{"em": 0, "acao": "mira", "ligada": true}, {"em": 0.5, "acao": "golpe", "tipo": 2}],
+  "planos": [
+    {"id": "golpe-final", "tipo": "duelo", "inicio": 0, "fim": 1.55, "fracao_heroi": 0.42},
+    {"id": "queda-do-guardiao", "tipo": "fixa", "inicio": 1.55, "fim": 10, "posicao": [7, 2.6, 11], "alvo": [0, 2.3, 0], "fov": 47}
+  ]
+}

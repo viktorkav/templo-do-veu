@@ -1,0 +1,11 @@
+{
+  "versao": 1, "duracao_s": 9.2, "fase2_intensidade": 2,
+  "poeira_padrao": 0.18,
+  "inicio": {"heroi": {"posicao": [0, 0.025, 6.8]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [
+    {"em": 0, "movimento": "phase2"},
+    {"em": 3.1, "movimento": "sweep", "velocidade": 1.22, "contato": "esquiva"},
+    {"em": 4, "movimento": "slam", "encadear": true, "velocidade": 1.22, "contato": "esquiva"}
+  ],
+  "planos": [{"id": "fase-fria", "tipo": "fixa", "inicio": 0, "fim": 9.2, "posicao": [3.5, 3, 12], "alvo": [0, 5, 0], "fov": 51}]
+}

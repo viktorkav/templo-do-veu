@@ -1,0 +1,18 @@
+{
+  "versao": 1, "duracao_s": 11.2,
+  "inicio": {
+    "heroi": {"posicao": [-3.1, 0.025, 5.4]},
+    "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}
+  },
+  "chefe": [{"em": 0, "movimento": "idle"}],
+  "heroi": [
+    {"em": 0.3, "acao": "golpe", "golpe": "attack_salto"},
+    {"em": 2.65, "acao": "andar", "ate": [-4.5, 0, 1.3]},
+    {"em": 3.5, "acao": "golpe", "golpe": "attack_alto", "mira_osso": "canela_r"},
+    {"em": 6, "acao": "golpe", "golpe": "attack_forte", "mira_osso": "canela_r"},
+    {"em": 8.35, "acao": "andar", "ate": [-4.75, 0, 1.25]},
+    {"em": 9.2, "acao": "golpe", "golpe": "estocada", "mira_osso": "pe_r"}
+  ],
+  "planos": [{"id": "quatro-golpes", "tipo": "fixa", "inicio": 0, "fim": 11.2,
+    "posicao": [-8, 3.6, 8.4], "alvo": [-2.6, 2.7, 1.7], "fov": 61}]
+}

@@ -1,0 +1,120 @@
+{
+  "versao": 1,
+  "duracao_s": 19,
+  "inicio": {
+    "heroi": {
+      "posicao": [
+        -2.8,
+        0.025,
+        2.25
+      ]
+    },
+    "chefe": {
+      "posicao": [
+        0,
+        0.025,
+        0
+      ],
+      "yaw_graus": 180,
+      "vida": 300,
+      "vida_max": 300
+    }
+  },
+  "chefe": [
+    {
+      "em": 0,
+      "movimento": "prostrado"
+    },
+    {
+      "em": 5,
+      "movimento": "rise"
+    },
+    {
+      "em": 9,
+      "movimento": "prostrado"
+    }
+  ],
+  "heroi": [
+    {
+      "em": 0.5,
+      "acao": "mira",
+      "ligada": true
+    },
+    {
+      "em": 3,
+      "acao": "golpe",
+      "golpe": "attack_alto",
+      "contato": "natural",
+      "dano": 30,
+      "mira_osso": "mao_r"
+    },
+    {
+      "em": 13,
+      "acao": "golpe",
+      "golpe": "attack_forte",
+      "encadear": "attack_salto",
+      "contato": "acerta",
+      "dano": 80,
+      "mira_osso": "mascara"
+    }
+  ],
+  "tela": [
+    {
+      "em": 0,
+      "hud": true
+    }
+  ],
+  "planos": [
+    {
+      "id": "chão",
+      "tipo": "fixa",
+      "inicio": 0,
+      "fim": 11.5,
+      "posicao": [
+        11,
+        3,
+        7
+      ],
+      "alvo": [
+        0,
+        2.4,
+        1
+      ],
+      "fov": 54
+    },
+    {
+      "id": "mão",
+      "tipo": "fixa",
+      "inicio": 11.5,
+      "fim": 15.3,
+      "posicao": [
+        -7,
+        2.4,
+        3.8
+      ],
+      "alvo": [
+        -1.7,
+        1.5,
+        1.2
+      ],
+      "fov": 53
+    },
+    {
+      "id": "queda",
+      "tipo": "fixa",
+      "inicio": 15.3,
+      "fim": 19,
+      "posicao": [
+        11,
+        3,
+        7
+      ],
+      "alvo": [
+        0,
+        2.4,
+        1
+      ],
+      "fov": 54
+    }
+  ]
+}

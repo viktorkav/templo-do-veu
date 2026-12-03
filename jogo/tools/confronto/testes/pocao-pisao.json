@@ -1,0 +1,19 @@
+{
+  "versao": 1, "duracao_s": 8.8,
+  "inicio": {"heroi": {"posicao": [0, 0.025, 4], "vida": 60}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "tela": [{"em": 0, "hud": true}],
+  "atos": [
+    {"em": 0, "id": "piso-da-vida", "piso_heroi": 138},
+    {"em": 5, "id": "pisao-com-dano", "piso_heroi": 1, "dano_chefe": 0.5}
+  ],
+  "heroi": [{"em": 0.1, "acao": "beber"}],
+  "chefe": [
+    {"em": 0, "movimento": "idle"},
+    {"em": 2, "movimento": "slam", "poeira": 0, "contato": "acerta"},
+    {"em": 5.1, "movimento": "slam", "poeira": 0, "contato": "acerta"}
+  ],
+  "planos": [
+    {"id": "gole", "tipo": "impacto_heroi", "inicio": 0, "fim": 3.15, "enquadrar": "meio", "lado": "direita"},
+    {"id": "piso-e-reacao", "tipo": "impacto_heroi", "inicio": 3.15, "fim": 8.8, "reacao_apenas": true, "lado": "direita"}
+  ]
+}

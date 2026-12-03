@@ -1,0 +1,9 @@
+{
+  "versao": 1, "duracao_s": 2.4,
+  "inicio": {"heroi": {"posicao": [0, 0.025, 3.8]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [{"em": 0, "movimento": "idle"}],
+  "planos": [
+    {"id": "ombro-direito", "tipo": "duelo", "inicio": 0, "fim": 1.2, "lado": "direita", "fracao_heroi": 0.38, "manter_osso": "punho_l"},
+    {"id": "ombro-esquerdo", "tipo": "duelo", "inicio": 1.2, "fim": 2.4, "lado": "esquerda", "fracao_heroi": 0.42, "distancia": 4.8, "altura": 1.75}
+  ]
+}

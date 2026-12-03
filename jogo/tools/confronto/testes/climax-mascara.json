@@ -1,0 +1,7 @@
+{
+  "versao": 1, "duracao_s": 2.1,
+  "inicio": {"heroi": {"posicao": [-1.8, 5.85, 0.35]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [{"em": 0, "movimento": "prostrado"}],
+  "heroi": [{"em": 0, "acao": "golpe", "golpe": "attack_1", "mira_osso": "mascara", "dano": 40}],
+  "planos": [{"id": "volume-mascara", "tipo": "fixa", "inicio": 0, "fim": 2.1, "posicao": [-5, 7, 6], "alvo": [0, 5.6, 0], "fov": 62}]
+}

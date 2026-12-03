@@ -1,0 +1,14 @@
+{
+  "versao": 1, "duracao_s": 8.4,
+  "inicio": {"heroi": {"posicao": [2.25, 0.025, 3.1]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [{"em": 0, "movimento": "idle"}, {"em": 2, "movimento": "posture_break"}],
+  "heroi": [
+    {"em": 0, "acao": "mira", "ligada": true},
+    {"em": 0.5, "acao": "golpe", "tipo": 2, "contato": "acerta"},
+    {"em": 4.65, "acao": "golpe", "tipo": 2, "contato": "acerta"},
+    {"em": 6.02, "acao": "correr", "ate": [3, 0, 8]},
+    {"em": 6.82, "acao": "parar"},
+    {"em": 6.82, "acao": "golpe", "tipo": 2, "contato": "acerta"}
+  ],
+  "planos": [{"id": "contato", "tipo": "duelo", "inicio": 0, "fim": 8.4, "fracao_heroi": 0.42}]
+}

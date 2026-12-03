@@ -1,0 +1,6 @@
+{
+  "versao": 1, "duracao_s": 3.6,
+  "inicio": {"heroi": {"posicao": [0, 0.025, 6]}, "chefe": {"posicao": [0, 0.025, -7], "yaw_graus": 180}},
+  "chefe": [{"em": 0.25, "movimento": "leap", "alvo": [1.5, 0, 3], "contato": "esquiva", "poeira": 0.18}],
+  "planos": [{"id": "pouso", "tipo": "salto", "inicio": 0, "fim": 3.6, "pouso": [1.5, 0, 3], "fracao_heroi": 0.35}]
+}

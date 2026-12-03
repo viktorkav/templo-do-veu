@@ -1,0 +1,10 @@
+{
+  "versao": 1, "duracao_s": 7,
+  "inicio": {
+    "heroi": {"posicao": [3.6740844, 0.025, 9.9895267], "yaw_graus": 33},
+    "chefe": {"posicao": [0.05076575, 0, 4.3377423], "yaw_graus": 180}
+  },
+  "chefe": [{"em": 0, "movimento": "sweep", "virar_s": 0.4, "poeira": 0.14}],
+  "heroi": [{"em": 3.21, "acao": "parry", "lenta": {"escala": 0.22, "duracao_s": 0.9}}],
+  "planos": [{"id": "lâminas", "tipo": "aparo", "inicio": 0, "fim": 7, "no_contato": true, "lado": "esquerda"}]
+}

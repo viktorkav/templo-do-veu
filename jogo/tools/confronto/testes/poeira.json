@@ -1,0 +1,9 @@
+{
+  "versao": 1, "duracao_s": 5.6, "poeira_padrao": 0.58, "poeira_teto_m": 1.2,
+  "inicio": {"heroi": {"posicao": [2.5, 0.025, 5]}, "chefe": {"posicao": [0, 0.025, 0], "yaw_graus": 180}},
+  "chefe": [
+    {"em": 0, "movimento": "slam", "contato": "esquiva"},
+    {"em": 2.6, "movimento": "slam", "contato": "esquiva", "poeira": 0}
+  ],
+  "planos": [{"id": "teto-baixo", "tipo": "duelo", "inicio": 0, "fim": 5.6, "lado": "esquerda", "fracao_heroi": 0.37}]
+}
