@@ -12,6 +12,25 @@ uniform float sky_shoulder = .95;
 // Cold interstellar scatter that the JPEG panorama clips to black at high latitude.
 uniform vec3 night_floor : source_color = vec3(.013,.016,.031);
 
+vec3 cosmos_from_srgb(vec3 c) {
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return pow(max(c, vec3(0.0)), vec3(2.2));
+	#else
+	return c;
+	#endif
+}
+
+vec3 cosmos_to_display(vec3 c) {
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 x = max(c * 1.28, vec3(0.0));
+	// ACES highlight compression to match Forward+ Environment(ACES, exposure=1.28).
+	vec3 m = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+	return pow(clamp(m, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2));
+	#else
+	return c;
+	#endif
+}
+
 vec2 galactic_uv(vec3 ray) {
 	return vec2(.5+atan(dot(ray,sky_along),dot(ray,sky_centre))/TAU,.5-asin(clamp(dot(ray,sky_pole),-1.,1.))/PI);
 }
@@ -55,10 +74,10 @@ vec3 layered_sky(vec3 ray, float seconds, vec2 parallax) {
 	vec2 uv=galactic_uv(direction);
 	vec2 drift=vec2(seconds*.0000014,0.);
 	float far_arm=smoothstep(.55,-.85,dot(direction,sky_centre));
-	vec3 emission=texture(galaxy,uv+drift+parallax).rgb;
+	vec3 emission=cosmos_from_srgb(texture(galaxy,uv+drift+parallax).rgb);
 	// A wide halo from a low mip keeps the gas luminous around the lanes.
-	vec3 halo=textureLod(galaxy,uv+drift,5.5).rgb;
-	vec3 star=texture(stars,uv+drift).rgb;
+	vec3 halo=cosmos_from_srgb(textureLod(galaxy,uv+drift,5.5).rgb);
+	vec3 star=cosmos_from_srgb(texture(stars,uv+drift).rgb);
 	float peak=max(star.r,max(star.g,star.b));
 	float glare=dot(emission,vec3(.2126,.7152,.0722));
 	// Faint catalogue sources over the bright bulge read as sand. Keep the crisp ones.
@@ -67,15 +86,18 @@ vec3 layered_sky(vec3 ray, float seconds, vec2 parallax) {
 	float latitude=abs(dot(direction,sky_pole));
 	// The picture keeps more of that floor than the light does: the darkest of the frame
 	// is a deep blue night with stars on it, not a hole.
-	vec3 depth=night_floor*show_floor*(1.+2.4*exp(-latitude*2.6));
-	return cloud_shown(emission,far_arm,direction)+cloud_shown(halo,0.,direction)*.30+depth+star*(1.75+3.1*peak*peak);
+	vec3 nf=cosmos_from_srgb(night_floor);
+	vec3 depth=nf*show_floor*(1.+2.4*exp(-latitude*2.6));
+	vec3 linear_sky=cloud_shown(emission,far_arm,direction)+cloud_shown(halo,0.,direction)*.30+depth+star*(1.75+3.1*peak*peak);
+	return cosmos_to_display(linear_sky);
 }
 
 // Mip-blurred cloud for ambient light and broad reflections: no stars, no aliasing.
 vec3 sky_glow(vec3 ray, float lod) {
 	vec3 direction=normalize(ray);
 	float far_arm=smoothstep(.55,-.85,dot(direction,sky_centre));
-	return cloud_light(textureLod(galaxy,galactic_uv(direction),lod).rgb,far_arm)+night_floor;
+	vec3 linear_glow=cloud_light(cosmos_from_srgb(textureLod(galaxy,galactic_uv(direction),lod).rgb),far_arm)+cosmos_from_srgb(night_floor);
+	return cosmos_to_display(linear_glow);
 }
 
 vec3 firmament(vec3 direction,float seconds) {

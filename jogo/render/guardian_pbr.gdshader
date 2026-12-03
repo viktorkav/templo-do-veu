@@ -57,6 +57,9 @@ void fragment() {
 			relief = texture(face_relief, planar).rgb;
 		}
 	}
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	base = pow(max(base, vec3(0.0)), vec3(2.2));
+	#endif
 	vec4 grainmap = texture(grain, UV * 83.0);
 	vec4 patch = texture(grain, UV * 6.5 + vec2(0.31, 0.17));
 	float lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
@@ -65,6 +68,9 @@ void fragment() {
 	// A pintura traz realce quente nas quinas das rachaduras do basalto. Só conta como
 	// metal o que continua quente numa leitura borrada: frisos e peças, não fios.
 	vec3 broad = texture(pigment, UV, 3.5).rgb;
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	broad = pow(max(broad, vec3(0.0)), vec3(2.2));
+	#endif
 	heat *= smoothstep(0.016, 0.050, broad.r - broad.b);
 	float bronze = heat * smoothstep(0.34, 0.50, yellow);
 	float leather = heat * (1.0 - smoothstep(0.26, 0.42, yellow));
@@ -150,11 +156,21 @@ void fragment() {
 	}
 	// Recorte: a borda vista de raspão pega o ambiente, sem depender de luz de contorno.
 	float edge = pow(1.0 - facing, 3.2) * (1.0 - metal) * 0.22;
-	EMISSION = ambient + mirror * fresnel * mix(0.55, 1.0, metal) * AO + field * edge * cavity;
+	vec3 env_emission = ambient + mirror * fresnel * mix(0.55, 1.0, metal) * AO + field * edge * cavity;
+	vec3 out_albedo = albedo;
 	if (dissolve > 0.0) {
 		// Faixa carbonizada e um fio de brasa na frente da dissolução.
 		float scorch = 1.0 - smoothstep(0.0, 0.26, margin);
-		ALBEDO *= mix(1.0, 0.10, scorch) * (FRONT_FACING ? 1.0 : 0.25);
-		EMISSION = EMISSION * (1.0 - scorch) + vec3(1.0, 0.20, 0.03) * (1.0 - smoothstep(0.0, 0.012, margin)) * (FRONT_FACING ? 1.2 : 0.0) * dissolve_edge_gain;
+		out_albedo *= mix(1.0, 0.10, scorch) * (FRONT_FACING ? 1.0 : 0.25);
+		env_emission = env_emission * (1.0 - scorch) + vec3(1.0, 0.20, 0.03) * (1.0 - smoothstep(0.0, 0.012, margin)) * (FRONT_FACING ? 1.2 : 0.0) * dissolve_edge_gain;
 	}
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	ALBEDO = pow(clamp(out_albedo, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2));
+	vec3 gx = max(env_emission * 1.28, vec3(0.0));
+	vec3 gm = (gx * (2.51 * gx + 0.03)) / (gx * (2.43 * gx + 0.59) + 0.14);
+	EMISSION = pow(clamp(gm, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2));
+	#else
+	ALBEDO = out_albedo;
+	EMISSION = env_emission;
+	#endif
 }

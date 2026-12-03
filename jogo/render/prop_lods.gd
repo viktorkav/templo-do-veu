@@ -24,33 +24,35 @@ static func prepare(asset_name: String, source_root: Node3D) -> void:
 			continue
 		bind_materials(original,mid)
 		bind_materials(original,far_lod)
-		var span := original.get_aabb().get_longest_axis_size()
-		var near_end := clampf(span*4.8, 9., 33.)
-		var mid_end := clampf(span*12., 22., 83.)
+		var exact_aabb := original.get_aabb()
+		var span := exact_aabb.get_longest_axis_size()
+		var near_end := clampf(span*6.5, 15., 46.)
+		var mid_end := clampf(span*15., 38., 105.)
+		if asset_name == "idolo.glb":
+			near_end = 90.
+			mid_end = 150.
 		var minor := asset_name in ["velas.glb","escombro.glb","ossario.glb","urnas.glb"]
 		if minor:
-			near_end *= .70
-			mid_end *= .75
+			near_end *= .80
+			mid_end *= .85
+		var heavy_hero := asset_name == "idolo.glb"
 		original.visibility_range_end = near_end
-		original.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		original.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if heavy_hero else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		mid.owner = null
 		mid.reparent(original,false)
 		mid.transform = Transform3D.IDENTITY
+		# Share identical bounds so adjacent LODs never overlap and Z-fight at the switch distance.
+		mid.custom_aabb = exact_aabb
 		mid.visibility_range_begin = near_end
 		mid.visibility_range_end = mid_end
-		mid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if heavy_hero else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		far_lod.owner = null
 		far_lod.reparent(original,false)
 		far_lod.transform = Transform3D.IDENTITY
+		far_lod.custom_aabb = exact_aabb
 		far_lod.visibility_range_begin = mid_end
-		if minor: far_lod.visibility_range_end=maxf(48.,mid_end+8.)
-		far_lod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var shadow := MeshInstance3D.new()
-		shadow.name = "SombraDaPeca"
-		shadow.mesh = far_lod.mesh
-		if minor: shadow.visibility_range_end=48.
-		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		original.add_child(shadow)
+		if minor: far_lod.visibility_range_end=maxf(88.,mid_end+16.)
+		far_lod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if (minor or heavy_hero) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	library.free()
 
 static func bind_materials(original: MeshInstance3D, substitute: MeshInstance3D) -> void:

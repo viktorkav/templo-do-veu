@@ -60,9 +60,9 @@ func build(is_boss: bool, force_fallback: bool) -> void:
 			skeleton = skeletons[0]
 			bind_feet()
 			bind_cloth()
-			if boss and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+			if boss and DisplayServer.get_name() != "headless":
 				preload("res://render/guardian_finish.gd").apply(model)
-			if not boss and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+			if not boss and DisplayServer.get_name() != "headless":
 				preload("res://render/cloth_dye.gd").apply(model,skeleton)
 	if model == null or clip_names.is_empty():
 		proxy = Rig.new()

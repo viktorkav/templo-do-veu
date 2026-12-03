@@ -4,6 +4,8 @@ const COLOR := preload("res://render/texturas/fratura_cor.png")
 const NORMAL := preload("res://render/texturas/fratura_normal.png")
 const GLOW := preload("res://render/texturas/fratura_emissao.png")
 var print_on_stone := Decal.new()
+var web_scar: MeshInstance3D
+var web_scar_mat: StandardMaterial3D
 var rim := MeshInstance3D.new()
 var debris := GPUParticles3D.new()
 var animation: Tween
@@ -22,6 +24,25 @@ func prepare() -> void:
 	print_on_stone.upper_fade=.12
 	print_on_stone.lower_fade=.16
 	add_child(print_on_stone)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		web_scar = MeshInstance3D.new()
+		var qm := PlaneMesh.new()
+		qm.size = Vector2.ONE
+		web_scar.mesh = qm
+		web_scar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		web_scar_mat = StandardMaterial3D.new()
+		web_scar_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		web_scar_mat.albedo_texture = COLOR
+		web_scar_mat.normal_enabled = true
+		web_scar_mat.normal_texture = NORMAL
+		web_scar_mat.emission_enabled = true
+		web_scar_mat.emission_texture = GLOW
+		web_scar_mat.emission = Color.WHITE
+		web_scar_mat.roughness = 0.85
+		web_scar_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		web_scar_mat.render_priority = 2
+		web_scar.material_override = web_scar_mat
+		add_child(web_scar)
 	var profile: Array=JSON.parse_string(FileAccess.get_file_as_string("res://render/texturas/fratura.json"))
 	var strip:=SurfaceTool.new()
 	strip.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -39,11 +60,15 @@ func prepare() -> void:
 	rim.mesh=strip.commit()
 	var stone:=StandardMaterial3D.new()
 	stone.cull_mode=BaseMaterial3D.CULL_DISABLED
-	stone.albedo_color=Color("#796e64")
+	stone.albedo_color=Color("#696059")
 	stone.uv1_triplanar=true
 	stone.uv1_world_triplanar=true
 	stone.uv1_scale=Vector3.ONE*2.2
 	stone.albedo_texture=load("res://assets/cenario/texturas/piso_arena_albedo.png") if ResourceLoader.exists("res://assets/cenario/texturas/piso_arena_albedo.png") else null
+	if ResourceLoader.exists("res://assets/cenario/texturas/piso_arena_normal.png"):
+		stone.normal_enabled=true
+		stone.normal_texture=load("res://assets/cenario/texturas/piso_arena_normal.png")
+		stone.normal_scale=.75
 	stone.roughness=.85
 	rim.material_override=stone
 	rim.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -110,8 +135,15 @@ func advance(t: float) -> void:
 		m.set_shader_parameter("fault_extent",Vector4(WIDTH,length_m,progress,1.-smoothstep(.78,1.,t)))
 	print_on_stone.size=Vector3(WIDTH,.21,size_z)
 	print_on_stone.position=Vector3(0,-.025,-size_z*.5)
-	print_on_stone.modulate=Color(1.,1.,1.,1.-smoothstep(.78,1.,t))
-	print_on_stone.emission_energy=4.5*exp(-t*4.)+.62
+	var fade := 1.-smoothstep(.78,1.,t)
+	print_on_stone.modulate=Color(1.,1.,1.,fade)
+	var em := 4.5*exp(-t*4.)+.62
+	print_on_stone.emission_energy=em
+	if web_scar != null and web_scar_mat != null:
+		web_scar.position = Vector3(0., .016, -size_z * .5)
+		web_scar.scale = Vector3(WIDTH, 1., size_z)
+		web_scar_mat.albedo_color = Color(1., 1., 1., fade * .92)
+		web_scar_mat.emission_energy_multiplier = em * fade
 	rim.scale=Vector3(1.,1.-smoothstep(.78,1.,t)*.97,size_z)
 
 func clear() -> void:

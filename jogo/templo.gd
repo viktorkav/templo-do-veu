@@ -65,8 +65,10 @@ func _ready() -> void:
 	view.own_world_3d = true
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	view.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
-	if not OS.has_feature("web"):
+	if not OS.has_feature("web") and RenderingServer.get_current_rendering_method() != "gl_compatibility":
 		view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	if OS.has_feature("web") and not has_explicit_res_arg():
+		get_tree().root.size_changed.connect(sync_web_resolution)
 	add_child(view)
 	display = TextureRect.new()
 	display.texture = view.get_texture() if not headless else null
@@ -96,15 +98,10 @@ func _ready() -> void:
 	if directed:
 		guardian.bind_low_death()
 	if not headless:
-		if OS.has_feature("web"):
-			var lighting := preload("res://render/web_environment.gd").new()
-			arena_world.add_child(lighting)
-			lighting.build(stage, hero, guardian)
-		else:
-			effects = load("res://render/stage_render.gd").new()
-			effects.name = "LuzEAmbiente"
-			arena_world.add_child(effects)
-			effects.build(stage)
+		effects = load("res://render/stage_render.gd").new()
+		effects.name = "LuzEAmbiente"
+		arena_world.add_child(effects)
+		effects.build(stage)
 		hud = Hud.new()
 		var hud_parent: Node = view if directed else self
 		hud_parent.add_child(hud)
@@ -154,6 +151,20 @@ func build_visual(actor: Node3D, is_boss: bool) -> Node3D:
 	visual.build(is_boss, graybox)
 	return visual
 
+func has_explicit_res_arg() -> bool:
+	for argument: String in args:
+		if argument.begins_with("--res="):
+			return true
+	return false
+
+func sync_web_resolution() -> void:
+	if view == null:
+		return
+	var next := requested_resolution()
+	if next != view.size:
+		resolution = next
+		view.size = next
+
 func requested_resolution() -> Vector2i:
 	for argument: String in args:
 		if not argument.begins_with("--res="):
@@ -161,7 +172,12 @@ func requested_resolution() -> Vector2i:
 		var parts := argument.trim_prefix("--res=").to_lower().split("x", false)
 		if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
 			return Vector2i(clampi(int(parts[0]), 64, 8192), clampi(int(parts[1]), 64, 8192))
-	return Vector2i(960, 540) if OS.has_feature("web") else DEFAULT_RES
+	if OS.has_feature("web"):
+		var win := DisplayServer.window_get_size()
+		var w := clampi(win.x if win.x > 0 else 1600, 1280, 1920)
+		var h := clampi(roundi(float(w) * 9.0 / 16.0), 720, 1080)
+		return Vector2i(w, h)
+	return DEFAULT_RES
 
 func reset(at_threshold: bool) -> void:
 	if effects != null:

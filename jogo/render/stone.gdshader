@@ -22,6 +22,8 @@ uniform float authored_metallic = 1.0;
 uniform float min_roughness = .05;
 uniform float normal_strength = 1.;
 uniform float shore = 0.0;
+uniform float albedo_scale = 1.0;
+uniform float micro_detail = 0.0;
 // Paving: how much the surface answers to the roughness its map carries (damp, standing water) and to tread and dust.
 uniform float floor_wear = 0.0;
 uniform float waterline = -0.7;
@@ -76,7 +78,13 @@ void fragment() {
 	vec4 pigment = texture(base_color,UV) * authored_color;
 	vec3 orm = has_orm ? texture(packed_orm,UV).rgb : vec3(1.);
 	float rough = orm.g*authored_roughness;
-	float wet = shore*(1.-smoothstep(-.62,.08,world.y));
+	// Wet-stone material (M_pedra_molhada) should only stay glossy near the water;
+	// higher rock ledges and plinths dry into matte cave limestone.
+	if(shore>0.01){
+		float dry_height=smoothstep(waterline+.28,waterline+1.45,world.y);
+		rough=mix(rough,max(rough,.74),dry_height);
+	}
+	float wet = shore*(1.-smoothstep(waterline+.12,waterline+1.05,world.y));
 	float shore_band=0.;
 	// Stone standing in the pool drinks from it: a dark band with a ragged upper edge.
 	if(world.y<waterline+.75){
@@ -85,7 +93,17 @@ void fragment() {
 		wet=max(wet,1.-smoothstep(waterline+.05,waterline+.22+.50*wick+.14*seep,world.y));
 		shore_band=1.;
 	}
-	ALBEDO = pigment.rgb * COLOR.rgb;
+	ALBEDO = pigment.rgb * COLOR.rgb * albedo_scale;
+	vec2 micro_slope = vec2(0.0);
+	if(micro_detail>0.001){
+		vec3 an=abs(n);
+		vec2 wuv=an.y>max(an.x,an.z) ? world.xz : (an.x>an.z ? world.zy : world.xy);
+		vec4 fine_rock=texture(bedding,wuv*.58);
+		float macro_rock=texture(bedding,wuv*.082+vec2(.37,.19)).a;
+		ALBEDO*=mix(1.-.22*micro_detail,1.+.16*micro_detail,fine_rock.b*.55+macro_rock*.45);
+		rough=clamp(rough+(fine_rock.a-.5)*.16*micro_detail,min_roughness,.98);
+		micro_slope=(fine_rock.rg-.5)*micro_detail*.42;
+	}
 	float pool=0.;
 	float damp=0.;
 	if(floor_wear>0.){
@@ -125,10 +143,17 @@ void fragment() {
 	SPECULAR = mix(.5,.22,pool);
 	AO = orm.r;
 	if(has_cut){
-		NORMAL_MAP=texture(cut_normal,UV).rgb;
+		vec3 cut_n=texture(cut_normal,UV).rgb;
+		cut_n.xy=clamp(cut_n.xy+micro_slope,0.,1.);
+		NORMAL_MAP=cut_n;
 		NORMAL_MAP_DEPTH=normal_strength*(1.-pool);
 	}
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 lin_a = pow(max(ALBEDO, vec3(0.0)), vec3(2.2));
+	EMISSION = lin_a * indirect.rgb * indirect.rgb * gi_gain;
+	#else
 	EMISSION = ALBEDO * indirect.rgb * indirect.rgb * gi_gain;
+	#endif
 	#ifdef ARENA_DAMAGE
 	float edge=1.-smoothstep(.25,.93,abs(n.y));
 	float landing=1.-smoothstep(.12,1.,distance(world.xz,landing_glow.xy)/max(.01,landing_glow.z));
@@ -151,6 +176,11 @@ void fragment() {
 		mirror.y=abs(mirror.y);
 		EMISSION+=box_reflection(world,mirror,mix(4.5,.4,pool))*fresnel*mix(.16*damp,1.25,pool);
 	}
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 sx = max(EMISSION * 1.25, vec3(0.0));
+	vec3 sm = (sx * (2.51 * sx + 0.03)) / (sx * (2.43 * sx + 0.59) + 0.14);
+	EMISSION = pow(clamp(sm, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2));
+	#endif
 	#else
 	vec3 a = abs(n);
 	// World planar mapping on floors and walls. Blend the two dominant projections on curved cuts.
@@ -186,7 +216,12 @@ void fragment() {
 	METALLIC = metal * mix(.94,.30,crust)*mix(.75,1.,orm.b);
 	SPECULAR = mix(.40,.48,wet);
 	AO = mix(.69,1.0,bed.b) * mix(.78,1.,indirect.a)*mix(.80,1.,orm.r);
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 lin_a = pow(max(ALBEDO, vec3(0.0)), vec3(2.2));
+	EMISSION = lin_a * indirect.rgb * indirect.rgb * gi_gain;
+	#else
 	EMISSION = ALBEDO * indirect.rgb * indirect.rgb * gi_gain;
+	#endif
 	#ifdef ARENA_DAMAGE
 	float seam=1.-smoothstep(.25,.93,abs(n.y));
 	float lit=1.-smoothstep(.12,1.,distance(world.xz,landing_glow.xy)/max(.01,landing_glow.z));

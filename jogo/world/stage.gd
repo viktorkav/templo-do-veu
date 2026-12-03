@@ -16,7 +16,7 @@ var placed_sockets := {}
 var prop_supports := {}
 
 func build(force_fallback := false) -> void:
-	if not OS.has_feature("web") and not force_fallback and DisplayServer.get_name() != "headless" and "--texturas-originais" not in OS.get_cmdline_user_args():
+	if not OS.has_feature("web") and RenderingServer.get_current_rendering_method() != "gl_compatibility" and not force_fallback and DisplayServer.get_name() != "headless" and "--texturas-originais" not in OS.get_cmdline_user_args():
 		preload("res://render/texture_cache.gd").prepare()
 	markers = {} if force_fallback else Assets.marker_data()
 	spawn = position_of(["spawn", "spawn_heroi", "hero_spawn"], spawn)
@@ -170,6 +170,8 @@ func place_props() -> void:
 			# One banner of the six came down long ago and lies face up along the kerb.
 			instance.rotation = Vector3(deg_to_rad(-91.5), .25, 0.)
 			instance.position += Vector3(-.3, .06, -.2)
+		if file == "estatua_construtor.glb":
+			instance.position.y -= 0.14
 		var size: Variant = marker.get("scale", 1.0)
 		instance.scale *= Vector3.ONE * float(size) if size is float or size is int else Assets.vector(size, Vector3.ONE)
 		add_child(instance)

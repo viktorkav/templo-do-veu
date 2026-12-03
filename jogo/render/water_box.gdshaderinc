@@ -18,7 +18,11 @@ vec3 local_reflection(vec3 origin, vec3 ray, float probe_id, float lod) {
 		face=d.z>0. ? 4. : 5.;
 		uv=vec2(d.z>0. ? -d.x : d.x,-d.y)/a.z;
 	}
-	return textureLod(surroundings,vec3(clamp(uv*.5+.5,0.,1.),probe_id*6.+face),lod).rgb*3.;
+	vec3 sample_rgb=textureLod(surroundings,vec3(clamp(uv*.5+.5,0.,1.),probe_id*6.+face),lod).rgb;
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	sample_rgb=pow(max(sample_rgb,vec3(0.0)),vec3(2.2));
+	#endif
+	return sample_rgb*3.;
 }
 vec3 box_reflection(vec3 p, vec3 ray, float lod){
 	float bank=step(0.,p.x);

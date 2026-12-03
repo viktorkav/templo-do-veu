@@ -75,6 +75,7 @@ var beam_feet := PackedVector4Array()
 var beam_axes := PackedVector3Array()
 var pillars := PackedVector4Array()
 var ground_mist := ShaderMaterial.new()
+var web_mist_materials: Array[ShaderMaterial] = []
 var east_veil := float(Quality.option("--veu-leste=", "8"))
 
 func build(stage: Node3D) -> void:
@@ -131,14 +132,26 @@ func build(stage: Node3D) -> void:
 	grading.adjustment_saturation = .97
 	# Distance takes contrast away toward a dark, cold tone and a little of the sky
 	# behind it. The air itself stays dark: only lit volumes show.
+	var gl_compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	grading.fog_enabled = not "nevoa" in omit
-	grading.fog_light_color = Color("#16202f")
-	grading.fog_light_energy = 1.
-	grading.fog_sun_scatter = 0.
-	grading.fog_density = .0064
-	grading.fog_aerial_perspective = .25
-	grading.fog_sky_affect = 0.0
-	grading.volumetric_fog_enabled = not OS.has_feature("web") and not "nevoa" in omit
+	if gl_compat:
+		# Compensate for absence of Volumetric Fog in WebGL 2 / Compatibility with tuned depth + height fog.
+		grading.fog_light_color = Color("#243144")
+		grading.fog_light_energy = 1.05
+		grading.fog_sun_scatter = 0.08
+		grading.fog_density = 0.0082
+		grading.fog_aerial_perspective = 0.28
+		grading.fog_sky_affect = 0.0
+		grading.fog_height = water_height + 5.5
+		grading.fog_height_density = 0.065
+	else:
+		grading.fog_light_color = Color("#16202f")
+		grading.fog_light_energy = 1.
+		grading.fog_sun_scatter = 0.
+		grading.fog_density = .0064
+		grading.fog_aerial_perspective = .25
+		grading.fog_sky_affect = 0.0
+	grading.volumetric_fog_enabled = not OS.has_feature("web") and not gl_compat and not "nevoa" in omit
 	grading.volumetric_fog_density = .0052
 	grading.volumetric_fog_length = 168
 	grading.volumetric_fog_albedo = Color("#8794a3")
@@ -147,7 +160,8 @@ func build(stage: Node3D) -> void:
 	grading.volumetric_fog_anisotropy = .62
 	grading.volumetric_fog_detail_spread = 2.6
 	grading.volumetric_fog_temporal_reprojection_amount = .82
-	grading.ssr_enabled = reflection_mode == "ssr"
+	grading.ssao_enabled = false
+	grading.ssr_enabled = not gl_compat and reflection_mode == "ssr"
 	grading.ssr_max_steps = 40
 	var environment_node := WorldEnvironment.new()
 	environment_node.environment = grading
@@ -157,9 +171,13 @@ func build(stage: Node3D) -> void:
 	pulse_light.light_energy = key_energy
 	pulse_light.light_volumetric_fog_energy = .84
 	pulse_light.shadow_enabled = not "sombra" in omit
-	pulse_light.directional_shadow_max_distance = 82
-	pulse_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	pulse_light.shadow_normal_bias = .45
+	pulse_light.directional_shadow_max_distance = 86
+	pulse_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	pulse_light.directional_shadow_blend_splits = true
+	pulse_light.directional_shadow_split_1 = 0.22
+	pulse_light.directional_shadow_fade_start = 0.86
+	pulse_light.shadow_bias = 0.06
+	pulse_light.shadow_normal_bias = 1.05
 	pulse_light.shadow_opacity = .86
 	add_child(pulse_light)
 	pulse_light.look_at(-key_from, Vector3.UP)
@@ -194,6 +212,11 @@ func build(stage: Node3D) -> void:
 			mapped = preload("res://render/static_lighting.gd").lightmaps(self,stage.scenery,signature)
 	var surfaces := Surfaces.new(probes, 0.0 if "rebote" in omit else volume_gain)
 	Surfaces.light_banners(stage, probes, 0.0 if "rebote" in omit else volume_gain)
+	var reflection_atlas: Texture2DArray = null
+	if reflection_mode == "sonda" and ResourceLoader.exists("res://render/texturas/reflexos.res"):
+		reflection_atlas = load("res://render/texturas/reflexos.res") as Texture2DArray
+	if not "pedra" in omit:
+		Surfaces.dress_props(stage, probes, 0.0 if "rebote" in omit else volume_gain, reflection_atlas)
 	for item: MeshInstance3D in stage.find_children("*", "MeshInstance3D", true, false):
 		var label := String(item.name).to_lower()
 		var bounds := item.global_transform*item.get_aabb()
@@ -217,6 +240,8 @@ func build(stage: Node3D) -> void:
 			surfaces.dress(item,mapped.has(item))
 	if not imported_water:
 		add_water()
+	if stage.scenery != null:
+		seal_portal_backing(stage, surfaces)
 	while pillars.size() < 14:
 		pillars.append(Vector4(0,0,.01,-900))
 	water_material.set_shader_parameter("pillars", pillars)
@@ -306,6 +331,8 @@ func build(stage: Node3D) -> void:
 	ember_mesh.material = ember_material
 	if grading.volumetric_fog_enabled:
 		add_atmosphere()
+	elif not "nevoa" in omit:
+		add_web_atmosphere()
 	prepare_coals()
 	surfaces.install_grime(stage.fires,stage.markers.get("props",[]))
 	var iron := Masonry.material(Color("#423b31"), .53, .64)
@@ -337,11 +364,59 @@ func build(stage: Node3D) -> void:
 		if entry is ShaderMaterial and entry.shader != preload("res://render/textile.gdshader"):
 			polished.append(entry)
 			entry.set_shader_parameter("waterline", water_height)
+	if reflection_mode == "sonda":
+		if reflection_atlas != null:
+			water_material.set_shader_parameter("surroundings", reflection_atlas)
+			for surface in polished:
+				surface.set_shader_parameter("surroundings", reflection_atlas)
+				surface.set_shader_parameter("local_reflections", true)
+		else:
+			water_material.set_shader_parameter("reflection_mode", 0)
 	if not "particulas" in omit:
 		add_motes()
 	preload("res://render/camera_blockers.gd").install(stage)
 	if not OS.has_feature("web"):
 		prewarm.call_deferred()
+
+# Seal the sky leak behind the carved entrance portal when looking back down the nave (+Z),
+# using one-sided -Z-facing rock panels at z=95.55 so they never obstruct the staircase descent.
+func seal_portal_backing(_stage: Node3D, surfaces: RefCounted) -> void:
+	var rock_mat: ShaderMaterial = null
+	for key: String in surfaces.materials:
+		if key.begins_with("m_rocha"):
+			var src := surfaces.materials[key] as ShaderMaterial
+			if src != null:
+				rock_mat = src.duplicate() as ShaderMaterial
+				var no_uv2 := Shader.new()
+				no_uv2.code = preload("res://render/stone.gdshader").code.replace("shader_type spatial;", "shader_type spatial;\n#define AUTHORED")
+				rock_mat.shader = no_uv2
+				rock_mat.set_shader_parameter("albedo_scale", 0.52)
+				probes.bind(rock_mat, 0.0 if "rebote" in omit else volume_gain)
+				break
+	if rock_mat == null:
+		rock_mat = ShaderMaterial.new()
+		rock_mat.shader = preload("res://render/stone.gdshader")
+		rock_mat.set_shader_parameter("bedding", Relief)
+		rock_mat.set_shader_parameter("mineral", Color("#2a2829"))
+		rock_mat.set_shader_parameter("metres", 4.5)
+		probes.bind(rock_mat, 0.0 if "rebote" in omit else volume_gain)
+	# Panels face -Z (rotation.y = PI), sealing left/right flanks and upper lintel of the cutout in Rocha_da_entrada.
+	var panels := [
+		[Vector3(-4.4, 5.2, 95.55), Vector2(4.1, 13.0)],
+		[Vector3(4.4, 5.2, 95.55), Vector2(4.1, 13.0)],
+		[Vector3(0.0, 9.0, 95.55), Vector2(12.8, 7.2)],
+	]
+	for spec: Array in panels:
+		var quad := QuadMesh.new()
+		quad.size = spec[1]
+		var wall := MeshInstance3D.new()
+		wall.name = "VedacaoPortal"
+		wall.mesh = quad
+		wall.material_override = rock_mat
+		wall.position = spec[0]
+		wall.rotation.y = PI
+		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(wall)
 
 # Colours measured from the panorama arrive in linear light.
 func sky_tint(rgb: Array, saturation: float) -> Color:
@@ -451,6 +526,92 @@ func add_atmosphere() -> void:
 		add_child(veil)
 		veil.add_to_group("veu_do_lado_leste")
 		veil.look_at(Vector3(31.,-1.,z-9.),Vector3.UP)
+
+# WebGL 2 / Compatibility atmospheric parity: replaces Forward+ FogVolumes with
+# volumetric godray slices, multi-layer drifting ground mist with hearth scatter, and soft side-aisle haze.
+func add_web_atmosphere() -> void:
+	var toward_core := Assets.vector(sky_light.key_direction)
+	var warm := sky_tint(sky_light.key_color_linear, .85)
+	var cool := sky_tint(sky_light.fill_color_linear, .75)
+	var shafts := [
+		[Vector3(-8, -1, 76), 8.5, .20, .30],
+		[Vector3(9, -1, 51), 7.5, .17, .10],
+		[Vector3(-11, -1, 29), 9., .20, .35],
+		[Vector3(4, 0, 4), 13., .21, .0],
+		[Vector3(-15, 0, -18), 9., .19, .15],
+		[Vector3(7, 8, -45), 11., .26, .0],
+	]
+	beam_feet.clear()
+	beam_axes.clear()
+	for entry: Array in shafts:
+		var foot: Vector3 = entry[0]
+		var opening := foot + toward_core * ((54. - foot.y) / toward_core.y)
+		var axis := opening - foot
+		var tint := warm.lerp(cool, entry[3])
+		beam_feet.append(Vector4(foot.x, foot.y, foot.z, entry[1]))
+		beam_axes.append(toward_core)
+		var veil := QuadMesh.new()
+		veil.size = Vector2.ONE
+		var shaft := ShaderMaterial.new()
+		shaft.shader = preload("res://render/shaft_slice.gdshader")
+		shaft.set_shader_parameter("dust", Relief)
+		shaft.set_shader_parameter("tint", tint)
+		shaft.set_shader_parameter("gain", 1.75)
+		var scattering := Masonry.mesh(self, veil, shaft, (opening + foot) * .5)
+		scattering.add_to_group("fachos_translucidos")
+		scattering.quaternion = Quaternion(Vector3.UP, axis.normalized())
+		scattering.scale = Vector3(2.2 * entry[1], axis.length(), 1.)
+		scattering.extra_cull_margin = 10.
+		scattering.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Multi-layer drifting low ground mist over water, causeway, and arena rim.
+	var mist_shader := preload("res://render/web_mist.gdshader")
+	var mist_tint := cool.lerp(Color("#8d98a6"), .6)
+	var layers := [
+		[water_height + 0.32, 0.24, 1.00],
+		[water_height + 0.88, 0.17, 0.78],
+		[water_height + 1.55, 0.11, 0.56],
+	]
+	for spec: Array in layers:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(84.0, 168.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = mist_shader
+		mat.set_shader_parameter("drift", Relief)
+		mat.set_shader_parameter("tint", mist_tint)
+		mat.set_shader_parameter("opacity", spec[1])
+		mat.set_shader_parameter("height_factor", spec[2])
+		mat.render_priority = -4
+		var sheet := Masonry.mesh(self, plane, mat, Vector3(0.0, spec[0], 18.0))
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		web_mist_materials.append(mat)
+	# Soft side-aisle haze curtains separating the colossal pillars from the cavern cliffs.
+	var haze_shader := preload("res://render/web_haze.gdshader")
+	var haze_tint := cool.lerp(Color("#8d98a6"), .45)
+	for side: float in [-1.0, 1.0]:
+		for z_pos: float in [66.0, 24.0, -20.0]:
+			var quad := QuadMesh.new()
+			quad.size = Vector2(56.0, 34.0)
+			var mat := ShaderMaterial.new()
+			mat.shader = haze_shader
+			mat.set_shader_parameter("drift", Relief)
+			mat.set_shader_parameter("tint", haze_tint)
+			mat.set_shader_parameter("opacity", 0.14 if side < 0.0 else 0.20)
+			mat.render_priority = -5
+			var curtain := Masonry.mesh(self, quad, mat, Vector3(side * 28.0, water_height + 16.0, z_pos))
+			curtain.rotation.y = PI * 0.5
+			curtain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Cross-nave atmospheric depth veils mirroring the three FogVolume haze banks.
+	for bank: Array in [[Vector3(0.0, 22.0, 56.0), Vector2(68.0, 34.0), 0.10], [Vector3(0.0, 24.0, 10.0), Vector2(74.0, 36.0), 0.10], [Vector3(0.0, 22.0, -34.0), Vector2(74.0, 38.0), 0.13]]:
+		var quad := QuadMesh.new()
+		quad.size = bank[1]
+		var mat := ShaderMaterial.new()
+		mat.shader = haze_shader
+		mat.set_shader_parameter("drift", Relief)
+		mat.set_shader_parameter("tint", haze_tint)
+		mat.set_shader_parameter("opacity", bank[2])
+		mat.render_priority = -6
+		var veil := Masonry.mesh(self, quad, mat, bank[0])
+		veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func prepare_coals() -> void:
 	# Broken charcoal: a jittered six-sided lump with flat faces, in three sizes.
@@ -676,7 +837,7 @@ func add_hearth(point: Vector3, radius: float, intensity: float, small: bool, su
 	# Fire falls off fast: a warm pool around each bowl, darkness between two of them.
 	light.omni_range = radius * 1.75
 	light.omni_attenuation = 1.72
-	light.omni_shadow_mode = OmniLight3D.SHADOW_CUBE if OS.has_feature("web") else OmniLight3D.SHADOW_DUAL_PARABOLOID
+	light.omni_shadow_mode = OmniLight3D.SHADOW_CUBE if RenderingServer.get_current_rendering_method() == "gl_compatibility" else OmniLight3D.SHADOW_DUAL_PARABOLOID
 	# Layer 128 holds the brazier bowls (world/stage.gd): a flame does not light its own bowl.
 	light.light_cull_mask = 0xFFFFF & ~128
 	add_child(light)
@@ -689,8 +850,9 @@ func add_hearth(point: Vector3, radius: float, intensity: float, small: bool, su
 	shade.rotation.x = -PI*.5
 	shade.light_negative = true
 	shade.light_cull_mask = 0xFFFFF & ~128
-	shade.light_color = light.light_color
-	shade.light_energy = light.light_energy*.72
+	var gl_compat_bowl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	shade.light_color = Color("#9e948c") if gl_compat_bowl else light.light_color
+	shade.light_energy = light.light_energy*(.46 if gl_compat_bowl else .72)
 	shade.light_specular = 1.
 	shade.light_volumetric_fog_energy = 0.
 	shade.spot_range = light.omni_range
@@ -713,6 +875,8 @@ func update(delta: float, hero: Vector3, hero_speed: float, about: Vector3) -> v
 	contact_shade.follow(about)
 	# The mist thins around the lens, so it reads as banks ahead and never as a grey veil.
 	ground_mist.set_shader_parameter("lens", about)
+	for wm in web_mist_materials:
+		wm.set_shader_parameter("lens", about)
 	update_descent(delta)
 	strikes.update(delta)
 	var eye := get_viewport().get_camera_3d()
@@ -744,10 +908,11 @@ func update(delta: float, hero: Vector3, hero_speed: float, about: Vector3) -> v
 		water_material.set_shader_parameter("footsteps", footsteps)
 		next_step = (next_step + 1) % footsteps.size()
 		last_step = hero
+	var bowl_scale := .46 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else .72
 	for index in lights.size():
 		var rhythm := age * (9.0 + float(index % 5) * 0.38) + float(index) * 7.41
 		lights[index].light_energy = strengths[index] * (0.88 + sin(rhythm) * 0.075 + sin(rhythm * 2.49) * 0.05)
-		bowl_shades[index].light_energy = lights[index].light_energy*.72
+		bowl_shades[index].light_energy = lights[index].light_energy * bowl_scale
 	reflection_timer -= delta
 	if reflection_timer <= 0.0:
 		reflection_timer = 0.18
@@ -803,6 +968,8 @@ func sample_reflections(about: Vector3) -> void:
 	for index in 6:
 		to_reflect[index] = nearby[index] if index < nearby.size() else Vector3(0.0, 1000.0, 0.0)
 	water_material.set_shader_parameter("hearth", to_reflect)
+	for wm in web_mist_materials:
+		wm.set_shader_parameter("hearth", to_reflect)
 
 func event(which: StringName, where: Vector3, direction: Vector3, measure: float) -> void:
 	match which:

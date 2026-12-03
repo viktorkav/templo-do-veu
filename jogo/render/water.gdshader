@@ -52,14 +52,14 @@ vec4 pillar_mirror(vec3 origin, vec3 ray) {
 	vec3 n=vec3(normal.x,0.,normal.y);
 	float height=origin.y+ray.y*nearest;
 	// The far side of a shaft is lit by what the nave returns: neutral, a little colder high up.
-	vec3 lit=key_light*max(0.,dot(n,key_from))*.50+fill_light*max(0.,dot(n,fill_from))*.022+vec3(.058,.057,.060);
+	vec3 lit=key_light*max(0.,dot(n,key_from))*.28+fill_light*max(0.,dot(n,fill_from))*.025+vec3(.028,.030,.035);
 	// Courses and stains break the shaft; soot and damp darken the foot.
 	float mottle=texture(waves,vec2(atan(n.z,n.x)*.55,height*.085)).r;
-	float course=.90+.10*smoothstep(.42,.58,fract(height*.52+mottle*.4));
-	vec3 stone=vec3(.33,.32,.33)*mix(.40,1.,smoothstep(-.7,7.,height))*(.72+.56*mottle)*course;
+	float course=.88+.12*smoothstep(.42,.58,fract(height*.52+mottle*.4));
+	vec3 stone=vec3(.24,.23,.24)*mix(.26,1.,smoothstep(-.7,8.5,height))*(.72+.56*mottle)*course;
 	// Distance takes the rest toward the cold air of the nave.
-	vec3 seen=mix(vec3(.008,.010,.015),stone*lit,exp(-nearest*.013));
-	return vec4(seen,cover);
+	vec3 seen=mix(vec3(.006,.008,.013),stone*lit,exp(-nearest*.016));
+	return vec4(seen,cover*.82);
 }
 
 // Kerbs, banks and plinths stand too close to the water for the baked box to place
@@ -163,31 +163,39 @@ void fragment() {
 	float lines=texture(waves,vec2(drift.x*.61,drift.y*.115)+vec2(.0004,-.0011)*t).b*.62+texture(waves,p*.071+vec2(.37,.11)).b*.38;
 	float grains=texture(waves,p*1.07+vec2(.0030,.0014)*t).b*.6+texture(waves,p.yx*3.9-vec2(.004,.002)*t).b*.4;
 	// Only where stone stands out of the water: a shelf a finger under the surface is not a shore.
-	float lip=smoothstep(.90,.99,stone_near)*(baked_banks ? smoothstep(.012,.06,texture(shore_map,(p+vec2(46.,78.))/vec2(92.,216.)).b) : 1.);
-	float film=smoothstep(.565,.625,lines+.05*stone_near)*smoothstep(.47,.60,grains)*.30;
-	float scum=lip*smoothstep(.42,.56,grains+.12*lip)*.42;
+	float lip=smoothstep(.92,.995,stone_near)*(baked_banks ? smoothstep(.020,.08,texture(shore_map,(p+vec2(46.,78.))/vec2(92.,216.)).b) : 1.);
+	float film=smoothstep(.58,.64,lines+.04*stone_near)*smoothstep(.48,.62,grains)*.22;
+	float scum=lip*smoothstep(.46,.62,grains+.10*lip)*.20;
 	film=max(film,scum);
 	film*=1.-.6*distant;
-	// Wet scum at the stone is darker than the dry dust adrift: a brazier a step away
-	// must not paint it into a bright band.
-	ALBEDO=mix(ALBEDO,mix(vec3(.105,.098,.086),vec3(.034,.033,.029),smoothstep(0.,.3,scum)),film);
+	// Wet scum at the stone stays dark wet mineral instead of a flat brown band.
+	vec3 water_albedo=mix(ALBEDO,mix(vec3(.062,.060,.056),vec3(.020,.022,.021),smoothstep(0.,.2,scum)),film);
 	METALLIC=0.;
-	ROUGHNESS=mix(.045+.05*distant,.82,film);
+	ROUGHNESS=mix(.040+.045*distant,.58,film);
 	SPECULAR=.55;
-	float mirror=1.-.85*film;
-	EMISSION=trails*(.35+.65*fresnel)*mirror;
+	float mirror=1.-.65*film;
+	vec3 water_emission=trails*(.35+.65*fresnel)*mirror;
 	if(reflection_mode==1){
 		SPECULAR=.32*mirror;
 		float blur=.15+1.1*length(fine)*6.+.9*distant;
 		vec4 pillar=pillar_mirror(world,reflected);
-		vec3 image=mix(box_reflection(world,reflected,blur),pillar.rgb*2.4,pillar.a);
+		vec3 image=mix(box_reflection(world,reflected,blur),pillar.rgb*1.65,pillar.a);
 		if(baked_banks){
 			vec4 shore=bank_mirror(world,reflected);
 			image=mix(image,shore.rgb*2.4,shore.a);
 		}
-		EMISSION+=image*fresnel*1.55*mirror;
+		water_emission+=image*fresnel*1.55*mirror;
 	} else if(reflection_mode==0){
 		SPECULAR=0.;
-		EMISSION+=firmament(reflected,t)*fresnel*(1.+glow_pulse*.25);
+		water_emission+=cosmos_from_srgb(firmament(reflected,t))*fresnel*(1.+glow_pulse*.25);
 	}
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	ALBEDO=pow(clamp(water_albedo*0.36,vec3(0.0),vec3(1.0)),vec3(1.0/2.2));
+	vec3 wx=max(water_emission*1.08,vec3(0.0));
+	vec3 wm=(wx*(2.51*wx+0.03))/(wx*(2.43*wx+0.59)+0.14);
+	EMISSION=pow(clamp(wm,vec3(0.0),vec3(1.0)),vec3(1.0/2.2));
+	#else
+	ALBEDO=water_albedo;
+	EMISSION=water_emission;
+	#endif
 }

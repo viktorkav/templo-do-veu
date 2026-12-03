@@ -48,6 +48,9 @@ void vertex(){
 
 void fragment(){
 	vec3 base=texture(dye,UV).rgb;
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	base=pow(max(base,vec3(0.0)),vec3(2.2));
+	#endif
 	vec3 packed=texture(orm,UV).rgb;
 	vec4 speck=texture(fibres,UV*21.);
 	// Everything that hangs below the crossbar is cloth, whatever colour the scan gave it.
@@ -70,7 +73,7 @@ void fragment(){
 	wine=mix(wine,vec3(.125,.108,.100),bare);
 	float grime=(1.-smoothstep(.2,2.6,local.y))*(.35+.45*speck.a);
 	vec3 faded=wine*shade*(.82+lint)*mix(.86,1.12,batch)*(1.-.55*grime);
-	ALBEDO=mix(base*vec3(.30,.27,.25),faded*.88,cloth);
+	vec3 final_albedo=mix(base*vec3(.30,.27,.25),faded*.88,cloth);
 	ROUGHNESS=mix(packed.g,.93+lint*.2,cloth);
 	METALLIC=packed.b*(1.-cloth);
 	SPECULAR=mix(.5,.10,cloth);
@@ -82,7 +85,14 @@ void fragment(){
 	NORMAL_MAP=clamp(n,0.,1.);
 	// Carved folds read as resin: cloth takes them at lower relief and lets light wrap.
 	NORMAL_MAP_DEPTH=mix(1.35,.80,cloth);
-	EMISSION=ALBEDO*room*AO;
+	vec3 final_emission=final_albedo*room*AO;
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	ALBEDO=pow(clamp(final_albedo,vec3(0.0),vec3(1.0)),vec3(1.0/2.2));
+	EMISSION=pow(clamp(final_emission*1.35,vec3(0.0),vec3(1.0)),vec3(1.0/2.2));
+	#else
+	ALBEDO=final_albedo;
+	EMISSION=final_emission;
+	#endif
 	// Cut individual threads where the imported silhouette already frays.
 	float fringe=(1.-smoothstep(.25,1.9,local.y))*cloth;
 	ALPHA=texture(dye,UV).a*(1.-fringe*smoothstep(.71,.86,speck.a));

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec3 tint : source_color = vec3(.49,.64,.8);
 uniform sampler2D dust : repeat_enable, filter_linear_mipmap;
+uniform float gain = 1.0;
 global uniform float veil_clock;
 varying float alignment;
 void vertex(){
@@ -23,5 +24,5 @@ void fragment(){
 	float narrow=texture(dust,vec2(UV.x*.71-veil_clock*.0008,UV.y*.09)).b;
 	float breakup=.42+.58*smoothstep(.30,.70,wide*.7+narrow*.3);
 	ALBEDO=tint;
-	ALPHA=.150*height*feather*breakup*smoothstep(.16,.72,alignment);
+	ALPHA=.150*gain*height*feather*breakup*smoothstep(.16,.72,alignment);
 }
