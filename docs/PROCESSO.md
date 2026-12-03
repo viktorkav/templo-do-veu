@@ -21,3 +21,9 @@ O movimento expôs o limite dessa avaliação. O crítico conseguia descrever o 
 O contrato pediu 144 fps em 3840 × 2160 no M5 Max. Duas medições do percurso nativo, fora da tela, registraram 189,33 e 189,18 fps de média. Houve uma janela de cinco segundos a 118 fps. Esses números pertencem à versão Metal de 30 de novembro.
 
 A edição de navegador usa o renderizador Compatibility, um quadro interno de 960 × 540 e texturas menores. A nave recebe luz indireta pré-calculada, iluminação direcional e a luz dos quatro braseiros mais próximos. Os avisos de impacto e de pouso aparecem no piso da arena. A câmera de exploração gira em torno do ombro do herói. Travar a mira entrega o enquadramento à câmera de duelo, que considera o herói, a coroa do chefe e os obstáculos. O mesmo combate aceita mouse, teclado e controle de Xbox.
+
+## Verificação da edição pública
+
+O teste de controles simula eventos de teclado, mouse, botões e eixos do controle. O jogo com os rigs finais passou por 73 verificações, incluindo travar no Guardião ajoelhado, liberar a mira em R3, atacar em RT, guardar em LT, morrer, recomeçar e vencer. A suíte rodou no Godot nativo e na exportação WebGL 2 em WebKit. O controle físico não participou do teste.
+
+Uma instalação limpa com os personagens animados no Blender passou nas 65 verificações aplicáveis ao conjunto de clipes desses rigs. Na página pública verificamos também a entrada pelo menu, o HUD de jogo e a pausa. O pacote servido pelo site tem SHA-256 `93be0eb3857d3af77c77060e4eed29aa635cdcec9ab99e5eff1f80131a1170fc`.

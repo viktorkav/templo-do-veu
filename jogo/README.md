@@ -29,3 +29,9 @@ O manifesto do herói define velocidades, fases de contato, misturas, curvas de 
 ```sh
 godot --path . --fixed-fps 60 --script res://tools/hero_capture.gd -- --res=1280x720
 ```
+
+## Edição de 3 de dezembro
+
+A câmera livre orbita o ombro do herói e recolhe o braço ao encontrar uma parede. Q, o clique da roda ou R3 travam e soltam o Guardião, inclusive ainda ajoelhado. No controle Xbox, RB e RT atacam, LB e LT mantêm a guarda.
+
+[Jogar a edição WebGL](https://viktorkav.com.br/apoio/templo-do-veu/) · [Código, modelos e processo](https://github.com/viktorkav/templo-do-veu)
