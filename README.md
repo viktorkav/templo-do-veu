@@ -1,5 +1,7 @@
 # Templo do Véu
 
+> Faz parte da [base de IA do ViktorKav](https://github.com/viktorkav/ia), com prompts, skills e projetos inteiros para usar como ponto de partida.
+
 Desça até o templo sob a Via Láctea e enfrente o Guardião de 12 metros. Este é o recorte de souls-like do vídeo de ViktorKav com a Tripo, construído em Blender e Godot 4.7.2.
 
 **[Jogar no navegador](https://viktorkav.com.br/apoio/templo-do-veu/)** · [Baixar os modelos](https://github.com/viktorkav/templo-do-veu/releases/download/v1.0/modelos-templo.zip)
@@ -44,3 +46,7 @@ O navegador precisa de WebGL 2. Depois de entrar, clique na área de jogo para c
 Instale os templates de exportação da mesma versão do Godot e execute `python3 web/exportar.py` na raiz. A cópia de trabalho e a página exportada ficam em `build/`. Sirva `build/web/` por HTTP local ou HTTPS. O arquivo de entrada é `jogo.html`.
 
 [Créditos do céu](docs/CREDITOS-CEU.md) · [Licença do Godot](https://godotengine.org/license/)
+
+## Licença
+
+O código e o material autoral deste repositório estão sob a [licença MIT](LICENSE). O céu vem da visualização da NASA/SVS, com o crédito descrito em [Créditos do céu](docs/CREDITOS-CEU.md), e as animações dos personagens usam capturas do Mixamo, que seguem os termos da Adobe.
